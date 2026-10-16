@@ -9,3 +9,5 @@ totaltime.py
 logs.yaml
 status_state.json
 status_state.json.tmp
+
+.venv/

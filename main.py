@@ -9,6 +9,7 @@ from discord.ext import tasks, commands
 from config import uuid_list, username_list, debug, api_key, KEY, mainchannel, onlineemoji, \
     offlineemoji, uptime, twotimesdm, send, dapingrole, twotimesch, activerole
 from utils import timestamper, hypixelapi, levelsapi
+from shards import shard_recommendations, ShardError
 
 description = """
 Status Bot
@@ -196,6 +197,43 @@ async def soopy(ctx, command: discord.Option(str, autocomplete=discord.utils.bas
     soopyresult = json.loads(apidata_soopy)
     print(soopyresult)
     await ctx.send(soopyresult)
+
+
+@bot.slash_command(description="Suggest the best shards to buy for a player and class")
+async def shards(ctx,
+                 username: discord.Option(str, description="Minecraft username"),
+                 player_class: discord.Option(str, name="class", description="Class to optimise for",
+                                              choices=["highest", "archer", "mage", "berserk", "healer", "tank"])):
+    await ctx.defer()
+    try:
+        display_name, recommendations, unmatched = await asyncio.to_thread(
+            shard_recommendations, username, player_class, api_key)
+    except ShardError as error:
+        await ctx.respond(str(error))
+        return
+    except requests.RequestException as error:
+        logging.warning("Shard lookup failed: %s", error)
+        await ctx.respond("Could not reach the Hypixel/Mojang API, try again in a moment.")
+        return
+    if unmatched:
+        logging.warning("Shards missing from NEU data: %s", unmatched)
+    embed = discord.Embed(title=f"Shards to buy for {display_name} ({player_class})",
+                          color=discord.Color.dark_purple())
+    if not recommendations:
+        embed.description = "Nothing left to buy for this class."
+    for rec in recommendations:
+        box = f" (+{rec['in_box']} in box)" if rec["in_box"] else ""
+        if rec["price"]:
+            costs = (f"\nNext level: {rec['to_next']} for **{rec['next_cost']:,.0f}** coins"
+                     f"\nMax: {rec['needed']} for **{rec['max_cost']:,.0f}** coins ({rec['price']:,.0f} each)")
+        else:
+            costs = f"\nNext level: {rec['to_next']} more\nMax: {rec['needed']} more (not on bazaar)"
+        embed.add_field(name=f"{rec['name']} ({rec['effect']}) - priority {rec['priority']}/5" if rec["effect"]
+                        else f"{rec['name']} - priority {rec['priority']}/5",
+                        value=f"{rec['have']}/{rec['max']}{box}{costs}",
+                        inline=False)
+    embed.set_footer(text="Bazaar instant-buy prices; shards already in your Hunting Box count towards progress")
+    await ctx.respond(embed=embed)
 
 
 @bot.slash_command(description='Fix the bot')
