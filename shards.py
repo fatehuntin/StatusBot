@@ -1,7 +1,7 @@
 import itertools
 import time
 import requests
-from shard_priorities import SHARD_PRIORITIES, SHARD_EFFECTS, priority_for
+from shard_priorities import SHARD_PRIORITIES, SHARD_EFFECTS, SLAYER_SHARDS, priority_for
 
 NEU_URL = "https://raw.githubusercontent.com/NotEnoughUpdates/NotEnoughUpdates-REPO/master/constants/attribute_shards.json"
 CACHE_SECONDS = 6 * 3600
@@ -59,7 +59,8 @@ def fetch_member(uuid, api_key):
 
 
 def shard_recommendations(username, class_name, api_key, limit=10):
-    """Returns (display_name, recommendations, unmatched) sorted by priority, then cheapest cost to max (shards not on the bazaar last)."""
+    """Returns (display_name, recommendations, unmatched) sorted by priority, then cheapest cost to max (shards not on the bazaar last).
+    "slayer" shards are unrated (priority None), so they're sorted by cost only."""
     uuid, display_name = username_to_uuid(username)
     member = fetch_member(uuid, api_key)
     stacks = (member.get("attributes") or {}).get("stacks", {})
@@ -67,11 +68,15 @@ def shard_recommendations(username, class_name, api_key, limit=10):
     info = load_shard_info()
     prices = fetch_prices()
 
+    if class_name == "slayer":
+        wanted = dict.fromkeys(SLAYER_SHARDS)
+    else:
+        wanted = {name: priority_for(name, class_name) for name in SHARD_PRIORITIES}
+
     recommendations = []
-    for name in SHARD_PRIORITIES:
-        priority = priority_for(name, class_name)
+    for name, priority in wanted.items():
         shard = info.get(name)
-        if shard is None or not priority:
+        if shard is None or priority == 0:
             continue
         have = stacks.get(shard["attribute"], 0)
         in_box = owned.get(shard["type"], 0)
@@ -86,6 +91,6 @@ def shard_recommendations(username, class_name, api_key, limit=10):
                                 "max": shard["max"], "needed": needed, "to_next": to_next, "price": price,
                                 "next_cost": price * to_next if price else None,
                                 "max_cost": price * needed if price else None})
-    recommendations.sort(key=lambda r: (-r["priority"], r["max_cost"] is None, r["max_cost"] or 0))
-    unmatched = [name for name in SHARD_PRIORITIES if name not in info]
+    recommendations.sort(key=lambda r: (-(r["priority"] or 0), r["max_cost"] is None, r["max_cost"] or 0))
+    unmatched = [name for name in wanted if name not in info]
     return display_name, recommendations[:limit], unmatched

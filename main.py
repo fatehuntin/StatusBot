@@ -199,11 +199,12 @@ async def soopy(ctx, command: discord.Option(str, autocomplete=discord.utils.bas
     await ctx.send(soopyresult)
 
 
-@bot.slash_command(description="Suggest the best shards to buy for a player and class")
+@bot.slash_command(description="Suggest the best shards to buy for a player, for a dungeon class or slayer")
 async def shards(ctx,
                  username: discord.Option(str, description="Minecraft username"),
-                 player_class: discord.Option(str, name="class", description="Class to optimise for",
-                                              choices=["highest", "archer", "mage", "berserk", "healer", "tank"])):
+                 player_class: discord.Option(str, name="class", description="Dungeon class or slayer to optimise for",
+                                              choices=["highest", "archer", "mage", "berserk", "healer", "tank",
+                                                       "slayer"])):
     await ctx.defer()
     try:
         display_name, recommendations, unmatched = await asyncio.to_thread(
@@ -228,10 +229,10 @@ async def shards(ctx,
                      f"\nMax: {rec['needed']} for **{rec['max_cost']:,.0f}** coins ({rec['price']:,.0f} each)")
         else:
             costs = f"\nNext level: {rec['to_next']} more\nMax: {rec['needed']} more (not on bazaar)"
-        embed.add_field(name=f"{rec['name']} ({rec['effect']}) - priority {rec['priority']}/5" if rec["effect"]
-                        else f"{rec['name']} - priority {rec['priority']}/5",
-                        value=f"{rec['have']}/{rec['max']}{box}{costs}",
-                        inline=False)
+        title = f"{rec['name']} ({rec['effect']})" if rec["effect"] else rec["name"]
+        if rec["priority"] is not None:
+            title += f" - priority {rec['priority']}/5"
+        embed.add_field(name=title, value=f"{rec['have']}/{rec['max']}{box}{costs}", inline=False)
     embed.set_footer(text="Bazaar instant-buy prices; shards already in your Hunting Box count towards progress")
     await ctx.respond(embed=embed)
 

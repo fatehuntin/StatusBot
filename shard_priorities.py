@@ -49,7 +49,21 @@ def priority_for(name, class_name):
     return ratings[0] if class_name == "highest" else ratings[1 + CLASSES.index(class_name)]
 
 
-# Level 10 effect of each shard, from the same spreadsheet
+# Shards with slayer attributes. They have no priority ratings, so cost alone ranks them.
+SLAYER_SHARDS = (
+    "Hideonring", "Molthorn", "Wild Hog", "Howling Spirit", "Sprawl", "Black Widow", "Voracious Spider",
+    "Flaming Spider", "Inferno Demonlord", "Bezal", "Wither Spectre", "Tortoise", "Primordial", "Soul of the Alpha",
+    "Thorn", "Terra", "Cuboa", "Tiamat", "Starborn", "Alligator", "Caiman", "Wyvern", "Power Dragon", "Zealot",
+    "Zealot Bruiser", "Mist", "Sylvan", "Cryo", "Shinyfish", "Matcho", "Flare", "Sycophant", "Kada Knight", "Flash",
+    "Bolt", "Cinderbat", "XYZ", "Rain Slime", "Grove", "Spike", "Daemon", "Shellwise", "Obsidian Defender",
+    "Haggard", "Chill", "Paragon", "Wolverine", "Quake", "Tenebris", "Blizzard", "Tempest", "Chuckwalla",
+    "Driftling", "Shyworm", "Cascade", "Hideonbox", "Drowned", "Tank Zombie", "Zombie Soldier", "Etherdrake",
+    "End Stone Protector", "Jormung", "Taurus", "Ghost", "Apex Dragon", "Kraken", "Tide", "Aero",
+    "Barbarian Duke X", "Bramble",
+)
+
+
+# Level 10 effect of each shard, from the same spreadsheet and the slayer attribute list
 SHARD_EFFECTS = {
     "Grove": "+20 Health", "Mist": "+10 Intelligence", "Flash": "+10 Strength",
     "Chill": "+30% Damage to Skeletal mobs", "Tank Zombie": "+40 Defense against Undead mobs",
@@ -88,4 +102,16 @@ SHARD_EFFECTS = {
     "Thunder": "Thunder, Storm and Hurricane bottles fill +10% faster",
     "Murkbat": "Killing a Bat adds 1 score", "Bonzo": "+10% Catacombs XP",
     "Folf": "+50 Speed cap while in dungeons",
+    # Slayer only
+    "Wild Hog": "+5 Magic Find against Animal mobs", "Howling Spirit": "+40 Defense against Animal mobs",
+    "Black Widow": "+5 Magic Find against Arthropod mobs",
+    "Voracious Spider": "+40 Defense against Arthropod mobs",
+    "Flaming Spider": "+30% Damage against Arthropod mobs", "Bezal": "+40 Defense against Infernal mobs",
+    "Tortoise": "+10 True Defense on David's Cloak",
+    "Primordial": "+5% chance to cocoon Slayer Bosses and Minibosses",
+    "Wyvern": "\"Wisdom\" Attributes are +20% stronger", "Matcho": "+300% fire damage duration",
+    "Flare": "+30% Damage against Infernal mobs", "Cinderbat": "+5 Magic Find",
+    "Paragon": "+5% discount on starting Slayer Quests", "Wolverine": "Slayer Quests start 10% complete",
+    "Chuckwalla": "+5 Magic Find on Subterranean mobs", "Shyworm": "+40 Defense against Subterranean mobs",
+    "Drowned": "+5 Magic Find against Undead mobs", "Ghost": "+10 True Defense",
 }
