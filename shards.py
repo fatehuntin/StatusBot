@@ -58,7 +58,7 @@ def fetch_member(uuid, api_key):
     raise ShardError("That player has no selected SkyBlock profile.")
 
 
-def shard_recommendations(username, class_name, api_key, limit=10):
+def shard_recommendations(username, class_name, api_key):
     """Returns (display_name, recommendations, unmatched) sorted by priority, then cheapest cost to max (shards not on the bazaar last).
     "slayer" shards are unrated (priority None), so they're sorted by cost only."""
     uuid, display_name = username_to_uuid(username)
@@ -93,4 +93,4 @@ def shard_recommendations(username, class_name, api_key, limit=10):
                                 "max_cost": price * needed if price else None})
     recommendations.sort(key=lambda r: (-(r["priority"] or 0), r["max_cost"] is None, r["max_cost"] or 0))
     unmatched = [name for name in wanted if name not in info]
-    return display_name, recommendations[:limit], unmatched
+    return display_name, recommendations, unmatched

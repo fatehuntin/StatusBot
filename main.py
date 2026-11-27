@@ -5,7 +5,7 @@ import os
 import time
 import discord
 import requests
-from discord.ext import tasks, commands
+from discord.ext import tasks, commands, pages
 from config import uuid_list, username_list, debug, api_key, KEY, mainchannel, onlineemoji, \
     offlineemoji, uptime, twotimesdm, send, dapingrole, twotimesch, activerole
 from utils import timestamper, hypixelapi, levelsapi
@@ -218,23 +218,30 @@ async def shards(ctx,
         return
     if unmatched:
         logging.warning("Shards missing from NEU data: %s", unmatched)
-    embed = discord.Embed(title=f"Shards to buy for {display_name} ({player_class})",
-                          color=discord.Color.dark_purple())
-    if not recommendations:
-        embed.description = "Nothing left to buy for this class."
-    for rec in recommendations:
-        box = f" (+{rec['in_box']} in box)" if rec["in_box"] else ""
-        if rec["price"]:
-            costs = (f"\nNext level: {rec['to_next']} for **{rec['next_cost']:,.0f}** coins"
-                     f"\nMax: {rec['needed']} for **{rec['max_cost']:,.0f}** coins ({rec['price']:,.0f} each)")
-        else:
-            costs = f"\nNext level: {rec['to_next']} more\nMax: {rec['needed']} more (not on bazaar)"
-        title = f"{rec['name']} ({rec['effect']})" if rec["effect"] else rec["name"]
-        if rec["priority"] is not None:
-            title += f" - priority {rec['priority']}/5"
-        embed.add_field(name=title, value=f"{rec['have']}/{rec['max']}{box}{costs}", inline=False)
-    embed.set_footer(text="Bazaar instant-buy prices; shards already in your Hunting Box count towards progress")
-    await ctx.respond(embed=embed)
+    embeds = []
+    # 10 shards per page keeps each embed well under Discord's size limits
+    for start in range(0, max(len(recommendations), 1), 10):
+        embed = discord.Embed(title=f"Shards to buy for {display_name} ({player_class})",
+                              color=discord.Color.dark_purple())
+        if not recommendations:
+            embed.description = "Nothing left to buy for this class."
+        for rec in recommendations[start:start + 10]:
+            box = f" (+{rec['in_box']} in box)" if rec["in_box"] else ""
+            if rec["price"]:
+                costs = (f"\nNext level: {rec['to_next']} for **{rec['next_cost']:,.0f}** coins"
+                         f"\nMax: {rec['needed']} for **{rec['max_cost']:,.0f}** coins ({rec['price']:,.0f} each)")
+            else:
+                costs = f"\nNext level: {rec['to_next']} more\nMax: {rec['needed']} more (not on bazaar)"
+            title = f"{rec['name']} ({rec['effect']})" if rec["effect"] else rec["name"]
+            if rec["priority"] is not None:
+                title += f" - priority {rec['priority']}/5"
+            embed.add_field(name=title, value=f"{rec['have']}/{rec['max']}{box}{costs}", inline=False)
+        embed.set_footer(text="Bazaar instant-buy prices; shards already in your Hunting Box count towards progress")
+        embeds.append(embed)
+    if len(embeds) == 1:
+        await ctx.respond(embed=embeds[0])
+    else:
+        await pages.Paginator(pages=embeds).respond(ctx.interaction)
 
 
 @bot.slash_command(description='Fix the bot')
