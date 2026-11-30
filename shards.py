@@ -1,7 +1,7 @@
 import itertools
 import time
 import requests
-from shard_priorities import SHARD_PRIORITIES, SHARD_EFFECTS, SLAYER_SHARDS, priority_for
+from shard_priorities import SHARD_PRIORITIES, SHARD_EFFECTS, UNRATED_SHARDS, priority_for
 
 NEU_URL = "https://raw.githubusercontent.com/NotEnoughUpdates/NotEnoughUpdates-REPO/master/constants/attribute_shards.json"
 CACHE_SECONDS = 6 * 3600
@@ -60,7 +60,7 @@ def fetch_member(uuid, api_key):
 
 def shard_recommendations(username, class_name, api_key):
     """Returns (display_name, recommendations, unmatched) sorted by priority, then cheapest cost to max (shards not on the bazaar last).
-    "slayer" shards are unrated (priority None), so they're sorted by cost only."""
+    "slayer" and "kuudra" shards are unrated (priority None), so they're sorted by cost only."""
     uuid, display_name = username_to_uuid(username)
     member = fetch_member(uuid, api_key)
     stacks = (member.get("attributes") or {}).get("stacks", {})
@@ -68,8 +68,8 @@ def shard_recommendations(username, class_name, api_key):
     info = load_shard_info()
     prices = fetch_prices()
 
-    if class_name == "slayer":
-        wanted = dict.fromkeys(SLAYER_SHARDS)
+    if class_name in UNRATED_SHARDS:
+        wanted = dict.fromkeys(UNRATED_SHARDS[class_name])
     else:
         wanted = {name: priority_for(name, class_name) for name in SHARD_PRIORITIES}
 
