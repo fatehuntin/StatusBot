@@ -63,6 +63,21 @@ SLAYER_SHARDS = (
 )
 
 
+# Shards with Kuudra attributes, from the Kuudra attribute sheet. Unrated like slayer, so cost alone ranks them.
+KUUDRA_SHARDS = (
+    "Grove", "Mist", "Flash", "Tank Zombie", "Bezal", "Brineling", "Blue Jay", "Bramble", "Tide", "Quake",
+    "Rain Slime", "Obsidian Defender", "Zombie Soldier", "Sycophant", "Soul of the Alpha", "Bluebird", "Duplico",
+    "Sylvan", "Cascade", "Bolt", "Hideondra", "Lava Leech", "Skeletor", "Kada Knight", "Matcho", "Terra", "Cryo",
+    "Aero", "Alligator", "Abyssal Miner", "Flare", "Murderwing", "Komodo Dragon", "Shellwise", "Barbarian Duke X",
+    "Caiman", "Ghost", "XYZ", "Inferno Demonlord", "Thorn", "Tenebris", "Blizzard", "Tempest", "Tiamat",
+    "End Stone Protector", "Spike", "Kraken", "Taurus", "Daemon", "Shinyfish", "Ananke", "Hideonbox",
+    "Power Dragon", "Jormung", "Etherdrake", "Molthorn", "Starborn",
+)
+
+# Classes that have no priority ratings and are ranked by cost only
+UNRATED_SHARDS = {"slayer": SLAYER_SHARDS, "kuudra": KUUDRA_SHARDS}
+
+
 # Level 10 effect of each shard, from the same spreadsheet and the slayer attribute list
 SHARD_EFFECTS = {
     "Grove": "+20 Health", "Mist": "+10 Intelligence", "Flash": "+10 Strength",
@@ -114,4 +129,8 @@ SHARD_EFFECTS = {
     "Paragon": "+5% discount on starting Slayer Quests", "Wolverine": "Slayer Quests start 10% complete",
     "Chuckwalla": "+5 Magic Find on Subterranean mobs", "Shyworm": "+40 Defense against Subterranean mobs",
     "Drowned": "+5 Magic Find against Undead mobs", "Ghost": "+10 True Defense",
+    # Kuudra only
+    "Hideondra": "+50% chance for an extra Kuudra Teeth in Paid Reward Chest",
+    "Lava Leech": "+10% Crimson Essence", "Abyssal Miner": "Reduces Pickaxe Ability cooldown by 10%",
+    "Murderwing": "+5 blocks before taking fall damage", "Ananke": "+20% chance for Ananke Feathers",
 }

@@ -199,12 +199,12 @@ async def soopy(ctx, command: discord.Option(str, autocomplete=discord.utils.bas
     await ctx.send(soopyresult)
 
 
-@bot.slash_command(description="Suggest the best shards to buy for a player, for a dungeon class or slayer")
+@bot.slash_command(description="Suggest the best shards to buy for a player, for a dungeon class, slayer or Kuudra")
 async def shards(ctx,
                  username: discord.Option(str, description="Minecraft username"),
-                 player_class: discord.Option(str, name="class", description="Dungeon class or slayer to optimise for",
+                 player_class: discord.Option(str, name="class", description="Dungeon class, slayer or Kuudra to optimise for",
                                               choices=["highest", "archer", "mage", "berserk", "healer", "tank",
-                                                       "slayer"])):
+                                                       "slayer", "kuudra"])):
     await ctx.defer()
     try:
         display_name, recommendations, unmatched = await asyncio.to_thread(
