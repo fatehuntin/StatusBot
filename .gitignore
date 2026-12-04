@@ -11,3 +11,4 @@ status_state.json
 status_state.json.tmp
 
 .venv/
+inferno_state.json

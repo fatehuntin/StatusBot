@@ -282,6 +282,8 @@ async def stats(ctx):
 
 @tasks.loop(seconds=30)
 async def restoremyfaithinhumanity():
+    if not infernoreminder.is_running():
+        infernoreminder.start()
     if not status.is_running():
         status.start()
         #playtime.start()
@@ -363,6 +365,61 @@ async def darkauction():
         daping = True
     else:
         daping = False
+
+
+INFERNO_FILE = "inferno_state.json"
+
+
+def load_inferno_reminders():
+    try:
+        with open(INFERNO_FILE) as inferno_file:
+            return json.load(inferno_file)
+    except FileNotFoundError:
+        return {}
+    except (OSError, json.JSONDecodeError) as error:
+        logging.warning("Could not load inferno reminders: %s", error)
+        return {}
+
+
+def save_inferno_reminders():
+    try:
+        with open(INFERNO_FILE, "w") as inferno_file:
+            json.dump(inferno_reminders, inferno_file)
+    except OSError as error:
+        logging.warning("Could not save inferno reminders: %s", error)
+
+
+inferno_reminders = load_inferno_reminders()  # discord user id -> unix time of next ping
+
+
+@tasks.loop(minutes=1)
+async def infernoreminder():
+    now = int(time.time())
+    for user_id, next_ping in list(inferno_reminders.items()):
+        if now >= next_ping:
+            await bot.get_channel(mainchannel).send(
+                f"<@{user_id}> COLLECT YOUR INFERNO MINIONS. "
+                f"Run /inferno once you have or I'll keep pinging you every hour")
+            inferno_reminders[user_id] = now + 3600
+            save_inferno_reminders()
+
+
+@bot.slash_command(description="Collected your inferno minions? Resets the reminder timer (0 hours turns it off)")
+async def inferno(ctx,
+                  hours: discord.Option(float, description="Hours until the next reminder, 0 to stop reminders",
+                                        default=12, min_value=0),
+                  user: discord.Option(discord.Member, description="Who to remind (defaults to you)",
+                                       required=False)):
+    user = user or ctx.author
+    if hours == 0:
+        inferno_reminders.pop(str(user.id), None)
+        save_inferno_reminders()
+        await ctx.respond(f"No more inferno reminders for {user.mention}")
+        return
+    next_ping = int(time.time() + hours * 3600)
+    inferno_reminders[str(user.id)] = next_ping
+    save_inferno_reminders()
+    await ctx.respond(f"{user.mention} will be reminded to collect their inferno minions <t:{next_ping}:R>")
 
 
 @bot.slash_command(description="2X POWDER NOTIFIER TOGGLE MEOWWW")
